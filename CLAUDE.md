@@ -98,7 +98,7 @@ No hacer push si alguno falla.
 
 ## 🔍 Cross-review con Codex (segundo par de ojos)
 
-Revisión manual **opcional** con `/codex:review --wait`: no es un requisito de commit ni un gate automático. Sugiérela al usuario antes de pedir push cuando el cambio sea una feature nueva, un refactor multi-archivo, lógica crítica/seguridad/auth, infra/deploy o migraciones DB; no para typos, comentarios, logging, formateo o cambios de una línea. En features con commits incrementales, una sola review al cerrar con `--scope branch --base main`; si hay hallazgos serios, `/codex:rescue --resume "aplica los fixes propuestos"` antes del commit de cierre.
+Revisión manual **opcional** con `/codex:review --wait --model gpt-6.2-sol`: no es un requisito de commit ni un gate automático. Sugiérela al usuario antes de pedir push cuando el cambio sea una feature nueva, un refactor multi-archivo, lógica crítica/seguridad/auth, infra/deploy o migraciones DB; no para typos, comentarios, logging, formateo o cambios de una línea. En features con commits incrementales, una sola review al cerrar con `--scope branch --base main`; si hay hallazgos serios, `/codex:rescue --resume "aplica los fixes propuestos"` antes del commit de cierre.
 
 ## Reglas transversales
 
