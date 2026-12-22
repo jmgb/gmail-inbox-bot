@@ -109,3 +109,9 @@ Revisión manual **opcional** con `/codex:review --wait --model gpt-6.2-sol`: no
 ## Secretos
 
 Leer o ver un secreto en una sesión no obliga a rotarlo. Se rotan cada 90 días para minimizar riesgos, salvo que se expongan en un sitio público o a terceros o queden invalidados: entonces, en el momento.
+
+## Modelos para revisiones
+
+Para revisar planes, usa **GPT‑6.3 Astra** (`gpt-6.3-astra`), incluso si consultas código para contrastar el plan.
+Para revisar código, usa **GPT‑6.2 Sol** (`gpt-6.2-sol`). Sol también revisa contenido y documentación que no sean planes.
+Aplica la misma selección en cada reintento y a los subagentes revisores.
