@@ -35,7 +35,10 @@ def notify_uptime(subject: str, body_text: str) -> bool:
     match = _SUBJECT.search(subject)
     down = match is None or match.group(1).lower() == "down"
     monitor = match.group(2).strip() if match else subject
-    text = " ".join(body_text.split())
+    # enviar_mensaje_telegram conserva los <a href>: un correo falso no debe poder meter enlaces.
+    neutral = str.maketrans("<>", "‹›")
+    monitor = monitor.translate(neutral)
+    text = " ".join(body_text.split()).translate(neutral)
     details = {
         "URL": _field(text, "Checked URL", "Root cause|Incident started at"),
         "Causa": _field(text, "Root cause", "Incident started at"),

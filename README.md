@@ -117,7 +117,7 @@ bot; el resto se mueve fuera del inbox a su carpeta (label).
 
 Se evalúan **antes** de clasificar, en orden, y la primera coincidencia gana. Útiles para silenciar o
 enrutar remitentes conocidos sin gastar una llamada al LLM. Criterios de match:
-`sender_contains`, `sender_not_contains`, `subject_contains`, `subject_not_contains` (string o lista).
+`sender_contains`, `sender_equals` (dirección exacta), `sender_not_contains`, `subject_contains`, `subject_not_contains` (string o lista).
 
 Acciones de pre-filtro: `silent`, `tag`, `tag_and_move`, `delete`, `ib_trade`, `uptime_alert`.
 

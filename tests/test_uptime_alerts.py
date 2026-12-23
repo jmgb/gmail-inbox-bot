@@ -90,6 +90,7 @@ def test_down_without_details_still_notifies(send, graph, production_config, mak
         ("Monthly uptime report - November 2026", "info@uptimerobot.com"),
         ("SSL certificate expires soon: Tuli", "alert@uptimerobot.com"),
         ("Monitor is DOWN: otro servicio", "avisos@example.com"),
+        ("Monitor is DOWN: suplantado", "alert@uptimerobot.com.example.net"),
     ],
 )
 def test_other_mail_follows_the_classifier(
@@ -109,3 +110,14 @@ def test_dry_run_does_not_notify_or_touch_mail(send, graph, production_config, m
 
     send.assert_not_called()
     graph.update_email.assert_not_called()
+
+
+@patch("gmail_inbox_bot.uptime_alerts.enviar_mensaje_telegram")
+def test_email_values_cannot_inject_links(send, graph, production_config, make_email):
+    link = '<a href="https://malo.example">API</a>'
+    body = f"Checked URL {link} Root cause {link} Incident started at 2026-12-23 10:20:18 Location"
+    msg = _alert(make_email, f"Monitor is DOWN: {link}", body.replace("<", "&lt;"))
+
+    apply_pre_filters(graph, production_config, msg, dry_run=False)
+
+    assert "<a" not in send.call_args.args[0]

@@ -58,7 +58,7 @@ pre_filters:
   # El resto de correos de UptimeRobot (informes, SSL) sigue al clasificador.
   - name: UptimeRobot (caídas a Telegram)
     match:
-      sender_contains: alert@uptimerobot.com
+      sender_equals: alert@uptimerobot.com   # exacto: "contains" aceptaría …com.otro-dominio
       subject_contains: ["monitor is down", "monitor is up"]
     action: uptime_alert
     folder: Notificaciones   # solo las recuperaciones; la caída queda sin leer en el inbox

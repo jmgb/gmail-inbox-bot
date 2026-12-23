@@ -63,6 +63,9 @@ def apply_pre_filters(
             if not any(needle.lower() in sender_address for needle in needles):
                 matched = False
 
+        if matched and "sender_equals" in match:
+            matched = sender_address == match["sender_equals"].lower()
+
         if matched and "sender_not_contains" in match:
             needles = match["sender_not_contains"]
             if isinstance(needles, str):
