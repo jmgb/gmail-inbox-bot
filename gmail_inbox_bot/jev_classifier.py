@@ -218,8 +218,9 @@ def build_jev_classifier(
     question = Choice(instructions=JEV_INSTRUCTIONS, criteria=criteria)
     client = TypeSafeClient(
         api_key=api_key,
-        # Versión fijada (decisión del usuario, 2026-12-23): los umbrales dependen de ella.
-        model="jev-1.16.0",
+        # Versión fijada (decisión del usuario, 2026-12-23): los umbrales dependen de ella y la
+        # 1.16.0 manda más correo a la papelera (docs/CLASSIFICATION_RULES.md).
+        model="jev-1.14.0",
         timeout=JEV_TIMEOUT_SECONDS,
         retry=RetryPolicy(max_retries=JEV_MAX_RETRIES),
     )

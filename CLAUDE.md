@@ -61,7 +61,7 @@ Antes de tocar categorías, destinos, tags (`REVISAR IA`, `ERROR IA`, `PENDIENTE
 
 ### Clasificación (Jev + LLM de reserva)
 
-Al cambiar reglas de clasificación o categorías: **Jev (`clasificador_jev.yml`) decide**; el prompt LLM (`clasificador_inbox.txt`) solo es fallback y debe quedar alineado. Cada regla nueva se escribe primero en el YAML de Jev. Añadir una categoría toca el YAML de Jev, `routing` de **todos** los `config/*.yml` y un `### <categoria>` en el prompt LLM (dos tests fallan si falta). Nunca borrar reglas que funcionan; modelo fijado `jev-1.16.0` (2026-12-23), no usar alias; `spam` y `newsletters` tienen umbral de confianza y necesitan entrada `*_sin_confirmar` en el `routing`. Camino de vuelta: vaciar `JEV_API_KEY`. Detalle: [`docs/CLASSIFICATION_RULES.md`](docs/CLASSIFICATION_RULES.md#clasificación--mejora-continua).
+Al cambiar reglas de clasificación o categorías: **Jev (`clasificador_jev.yml`) decide**; el prompt LLM (`clasificador_inbox.txt`) solo es fallback y debe quedar alineado. Cada regla nueva se escribe primero en el YAML de Jev. Añadir una categoría toca el YAML de Jev, `routing` de **todos** los `config/*.yml` y un `### <categoria>` en el prompt LLM (dos tests fallan si falta). Nunca borrar reglas que funcionan; modelo fijado `jev-1.14.0` (2026-12-23), no usar alias; `spam` y `newsletters` tienen umbral de confianza y necesitan entrada `*_sin_confirmar` en el `routing`. Camino de vuelta: vaciar `JEV_API_KEY`. Detalle: [`docs/CLASSIFICATION_RULES.md`](docs/CLASSIFICATION_RULES.md#clasificación--mejora-continua).
 
 ## Despliegue
 
