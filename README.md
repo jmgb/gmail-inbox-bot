@@ -205,7 +205,7 @@ factorías del paquete; el gateway no lee el entorno. El prompt vive en
   el fallback, así que el arranque lo avisa con un WARNING
   (`_warn_if_jev_has_no_llm_fallback`): un `jev_error` en esa configuración deja el email en
   `ERROR IA` sin segundo intento.
-  El cliente usa explícitamente `jev-latest` para recibir las nuevas versiones estables automáticamente.
+  El cliente fija `jev-1.16.0` (2026-12-23): las versiones nuevas no entran solas.
   Al cambiar la versión real, avisa una vez por Telegram. El estado persiste en
   `logs/jev_model_version.txt`; la primera observación es silenciosa y el aviso se envía en segundo plano.
   La confianza se guarda pero **no filtra**: 0.40 decide igual que 0.99 (umbral por categoría

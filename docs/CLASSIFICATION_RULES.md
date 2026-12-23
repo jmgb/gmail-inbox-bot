@@ -123,9 +123,10 @@ los tres se queda sin actualizar.
 el routing actúa sobre ella; la cadena LLM (`gpt-oss-120b` → `gpt-6-luna`) queda como **fallback y
 solo entra si Jev devuelve error**. Del 21 al 27 de septiembre corrió en sombra sin decidir nada.
 
-- **Modelo `jev-latest`, explícito** (decisión del usuario, 2026-09-30): las nuevas versiones
-  estables se adoptan automáticamente. No fijar una versión concreta ni heredar el modelo del
-  entorno; las métricas conservan la versión real que respondió.
+- **Modelo fijado `jev-1.16.0`** (decisión del usuario, 2026-12-23; antes `jev-latest`): las
+  versiones nuevas no entran solas. No usar un alias ni heredar el modelo del entorno; las métricas
+  conservan la versión real que respondió. Los umbrales de `CONFIDENCE_FLOORS` se calibraron con
+  versiones anteriores y no se han vuelto a medir con la 1.16.0.
 - **Aviso de versión**: `jev_model_monitor.py` observa `response.model` en segundo plano y
   notifica una vez por cambio. El estado en `logs/jev_model_version.txt` sobrevive al despliegue;
   la primera versión solo establece la referencia. Un bloqueo de archivo evita duplicados entre

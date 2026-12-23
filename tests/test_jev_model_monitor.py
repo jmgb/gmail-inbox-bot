@@ -35,6 +35,7 @@ def test_changed_version_notifies_once_across_concurrent_workers(monitor):
     assert "jev-1.13.0" in messages[0]
     assert "jev-1.14.0" in messages[0]
     assert "✅" in messages[0]
+    assert "jev-latest" not in messages[0]
     assert service.STATE_PATH.read_text().strip() == "jev-1.14.0"
     service._check_version("jev-1.14.0")
     assert len(messages) == 1

@@ -46,7 +46,7 @@ def _check_version(model: object) -> None:
             if _is_version(previous):
                 message = (
                     "✅ " + f"Jev cambió de {previous} a {model}.\n"
-                    "jev-latest sigue activo; actualización automática."
+                    "La versión se fija en jev_classifier.py."
                 )
                 logger.info(message)
                 _notify(message)

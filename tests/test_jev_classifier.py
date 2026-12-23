@@ -140,7 +140,7 @@ class TestBuildJevClassifier:
                 "pool": 4.0,
             }
             payload = json.loads(request.content)
-            assert payload["model"] == "jev-latest"
+            assert payload["model"] == "jev-1.16.0"
             assert payload["state"].split("Contenido del email:\n", 1)[1] == "z" * 6000
         assert result["jev_error"].startswith("TypeSafeAPITimeoutError:")
         assert "jev_category" not in result
