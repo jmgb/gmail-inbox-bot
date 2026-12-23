@@ -54,6 +54,15 @@ pre_filters:
       sender_contains: nubank.com.br
     action: silent
 
+  # Único aviso externo de caída de todos los proyectos: nunca archivarlo sin avisar.
+  # El resto de correos de UptimeRobot (informes, SSL) sigue al clasificador.
+  - name: UptimeRobot (caídas a Telegram)
+    match:
+      sender_contains: alert@uptimerobot.com
+      subject_contains: ["monitor is down", "monitor is up"]
+    action: uptime_alert
+    folder: Notificaciones   # solo las recuperaciones; la caída queda sin leer en el inbox
+
   - name: GitHub notifications (archivar)
     match:
       sender_contains: notifications@github.com

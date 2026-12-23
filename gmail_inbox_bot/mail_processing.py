@@ -3,9 +3,10 @@
 import html as html_lib
 import re
 
-from .actions import PROCESSED_TAGS, TAG_PENDING_MANAGE
+from .actions import PROCESSED_TAGS, TAG_PENDING_MANAGE, TAG_REVIEW
 from .ib_trades import notify_trade, parse_trade
 from .logger import setup_logger
+from .uptime_alerts import notify_uptime
 
 log = setup_logger("gmail_inbox_bot.mail_processing", "logs/app.log")
 
@@ -30,7 +31,9 @@ def build_poll_query(base_query: str) -> str:
     return query
 
 
-PRE_FILTER_ACTIONS = frozenset({"silent", "tag", "tag_and_move", "delete", "ib_trade"})
+PRE_FILTER_ACTIONS = frozenset(
+    {"silent", "tag", "tag_and_move", "delete", "ib_trade", "uptime_alert"}
+)
 
 
 def apply_pre_filters(
@@ -134,6 +137,23 @@ def apply_pre_filters(
             if folder:
                 mail_client.move_email(user_email, msg_id, folder, parent_folder=parent_folder)
             return f"pre-filter '{name}' -> ib_trade ({original_subject})", name
+
+        if action == "uptime_alert":
+            # Primero el aviso: si Gmail falla después, mejor repetirlo que perderlo.
+            body_text = strip_html(email_msg.get("body", {}).get("content", ""))
+            if notify_uptime(email_msg.get("subject") or "", body_text):
+                # Sin leer en el inbox; el tag de procesado evita repetir el aviso en cada poll.
+                mail_client.update_email(
+                    user_email, msg_id, is_read=False, add_categories=[TAG_REVIEW]
+                )
+                return f"pre-filter '{name}' -> uptime_alert (caída)", name
+            mail_client.update_email(user_email, msg_id, is_read=True)
+            folder = pre_filter.get("folder", "")
+            if folder:
+                mail_client.move_email(
+                    user_email, msg_id, folder, parent_folder=config.get("parent_folder")
+                )
+            return f"pre-filter '{name}' -> uptime_alert (recuperado)", name
 
     return None
 

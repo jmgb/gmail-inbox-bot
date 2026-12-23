@@ -119,7 +119,7 @@ Se evalúan **antes** de clasificar, en orden, y la primera coincidencia gana. �
 enrutar remitentes conocidos sin gastar una llamada al LLM. Criterios de match:
 `sender_contains`, `sender_not_contains`, `subject_contains`, `subject_not_contains` (string o lista).
 
-Acciones de pre-filtro: `silent`, `tag`, `tag_and_move`, `delete`, `ib_trade`.
+Acciones de pre-filtro: `silent`, `tag`, `tag_and_move`, `delete`, `ib_trade`, `uptime_alert`.
 
 ```yaml
 pre_filters:
@@ -315,6 +315,10 @@ repetía `Found 1 unread email(s)` sin ninguna acción detrás.
   frozenset. Requiere `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID`.
 - **Interactive Brokers** (`ib_trades.py`): el pre-filtro `ib_trade` parsea el asunto de los emails de
   ejecución de IB (`SOLD 1,511 VEEA @ 0.5722 (Uxxx)`) y envía una notificación de trade por Telegram.
+- **UptimeRobot** (`uptime_alerts.py`, 2026-12-23): el pre-filtro `uptime_alert` avisa por Telegram de
+  cada caída y recuperación (`alert@uptimerobot.com`). La caída queda sin leer en el inbox con
+  `REVISAR IA`; la recuperación se archiva. Antes el clasificador archivaba las dos sin avisar. El
+  retraso máximo es de unos 15 minutos (5 de UptimeRobot y 10 del poll).
 
 ---
 
