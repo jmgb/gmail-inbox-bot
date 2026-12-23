@@ -84,6 +84,15 @@ Jev" para que se vea que esa muestra ya no crece.
 
 **Camino de vuelta**: vaciar `JEV_API_KEY` en el `.env` del VPS y reiniciar. No requiere desplegar.
 
+## Recalibrar `CONFIDENCE_FLOORS` para adoptar `jev-1.16.0` (P3, 23 dic 2026)
+
+El clasificador está fijado en `jev-1.14.0`. Con 257 correos recientes, la 1.16.0 cambió 68 categorías
+(ruido: 14), mandó 8-9 a la papelera en vez de 5 (uno, del formulario de presupuestor.com) y subió
+`spam_sin_confirmar` de 14-15 a 27-28. La 1.14.0 no tiene retirada anunciada; no corre prisa.
+
+- [ ] Etiquetar una muestra de correos dudosos, elegir umbrales con la 1.16.0 y cambiar la versión en
+  `jev_classifier.py`. **Cierre:** ningún correo legítimo en `spam` en la muestra, o decisión de seguir en 1.14.0.
+
 ## El camino de respuesta con plantillas está sin usar en este repo (27 sep 2026)
 
 Ningún buzón de `config/` define `templates`: el routing real solo usa `tag`, `move`,
