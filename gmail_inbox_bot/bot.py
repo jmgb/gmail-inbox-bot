@@ -12,7 +12,12 @@ from .actions import ROUTING_ACTIONS, already_processed, execute
 from .classifier import DEFAULT_MODEL, classify_email, load_prompt
 from .config import load_env, load_mailbox_configs
 from .gmail_client import GmailClient
-from .jev_classifier import JevClassifier, build_jev_classifier, classification_from_jev
+from .jev_classifier import (
+    CONFIDENCE_FLOORS,
+    JevClassifier,
+    build_jev_classifier,
+    classification_from_jev,
+)
 from .llm_gateway_client import SynchronousLLMGateway
 from .logger import setup_logger
 from .mail_processing import (
@@ -63,7 +68,8 @@ def validate_mailbox_config(config: dict) -> None:
 
     Una acción mal escrita en ``pre_filters`` se saltaba en silencio (el email seguía al
     clasificador sin el filtro) y una de ``routing`` acababa en ``PENDIENTE GESTIONAR``
-    email a email. Ambas son errores de despliegue: mejor verlos al arrancar.
+    email a email, igual que una categoría ``*_sin_confirmar`` sin destino. Son errores de
+    despliegue: mejor verlos al arrancar.
     """
     name = config.get("name", "?")
     problems: list[str] = []
@@ -73,10 +79,14 @@ def validate_mailbox_config(config: dict) -> None:
         action = pre_filter.get("action", "silent")
         if action not in PRE_FILTER_ACTIONS:
             problems.append(f"pre_filter '{pre_filter.get('name', '?')}': acción '{action}'")
-    for categoria, rule in (config.get("routing") or {}).items():
+    routing = config.get("routing") or {}
+    for categoria, rule in routing.items():
         action = (rule or {}).get("action", "tag")
         if action not in ROUTING_ACTIONS:
             problems.append(f"routing '{categoria}': acción '{action}'")
+    for _minimo, degradada in CONFIDENCE_FLOORS.values():
+        if not routing.get(degradada):
+            problems.append(f"routing: falta '{degradada}'")
     if problems:
         raise ValueError(f"Config del buzón '{name}' inválida: " + "; ".join(problems))
 

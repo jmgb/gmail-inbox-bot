@@ -124,3 +124,22 @@ class TestConfigFallaAlArrancar:
         }
         with pytest.raises(ValueError, match="silenciar.*borrar"):
             validate_mailbox_config(config)
+
+    def test_falta_el_destino_de_una_categoria_degradada_lanza(self):
+        # Producción lee una copia aparte de config/: el test de paridad del repo no la cubre, y
+        # así 666 correos acabaron en PENDIENTE GESTIONAR sin que nadie lo viera (oct-dic 2026).
+        import pytest
+
+        from gmail_inbox_bot.bot import validate_mailbox_config
+
+        config = {
+            "name": "x",
+            "email": "x@y.com",
+            "routing": {},  # Jev no mira el routing: puede degradar aunque falte también `spam`
+        }
+        with pytest.raises(ValueError, match="spam_sin_confirmar.*newsletters_sin_confirmar"):
+            validate_mailbox_config(config)
+
+        config["routing"]["spam_sin_confirmar"] = {"action": "silent"}
+        config["routing"]["newsletters_sin_confirmar"] = {"action": "tag"}
+        validate_mailbox_config(config)

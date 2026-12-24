@@ -17,6 +17,8 @@ entonces, revisar el run en GitHub. No se reenvían fallos de Actions por Telegr
    o validar el artefacto fuera de esa autoridad antes de aprobar su digest.
 2. Revisar la configuración de los buzones. Preparar un snapshot root-owned en
    `/opt/gmail-promotion/configs/<config-digest>`; se puede reutilizar el actual si no cambia.
+   Un cambio en `config/` **no viaja en la imagen**: sin snapshot nuevo, producción sigue con el
+   anterior. Si le faltan destinos `*_sin_confirmar`, el bot no arranca y el promotor revierte.
    Los nombres permitidos son archivos YAML simples, sin enlaces ni subdirectorios. El digest
    se calcula con `gmail_promotion.promotion.config_digest`, instalado fuera del checkout.
 3. Entrar como `prod-admin` usando la clave y su frase guardadas en Google Password Manager.

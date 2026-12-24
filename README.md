@@ -193,7 +193,7 @@ factorías del paquete; el gateway no lee el entorno. El prompt vive en
   degradar a un destino visible es correcto por construcción y el LLM no lo sería.
   **Las dos categorías degradadas necesitan su entrada en el `routing` de cada buzón**
   (`config/*.yml`; un test lo comprueba): `spam_sin_confirmar` → carpeta `Spam IA` sin leer;
-  `newsletters_sin_confirmar` → tag `REVISAR IA`. Sin ella el bot cae en `PENDIENTE GESTIONAR`.
+  `newsletters_sin_confirmar` → tag `REVISAR IA`. Sin ella el bot no arranca.
 
   **Jev es autosuficiente**: los requisitos del LLM (cliente con `OPENAI_API_KEY`/`GROQ_API_KEY` y
   `classifier.prompt_file` en el YAML) solo se exigen cuando de verdad toca usarlo, y el prompt ni

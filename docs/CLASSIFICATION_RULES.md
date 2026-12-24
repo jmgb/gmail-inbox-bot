@@ -142,8 +142,8 @@ solo entra si Jev devuelve error**. Del 21 al 27 de septiembre corrió en sombra
   `spam_sin_confirmar` / `newsletters_sin_confirmar`. El resto no lleva umbral porque su destino ya
   es el inbox. El criterio es el coste del error en ese destino, no la pericia de Jev. **Nada cae al
   LLM por confianza baja**: la sombra medía desacuerdo, no quién acierta.
-  Esas dos categorías **necesitan entrada en el `routing` de cada buzón** (un test lo comprueba); sin
-  ella caen en `PENDIENTE GESTIONAR` (inbox, sin leer).
+  Esas dos categorías **necesitan entrada en el `routing` de cada buzón**: sin ella el bot no arranca
+  (`validate_mailbox_config`).
 - **`razon_clasificacion`** la sintetiza `classification_from_jev()` a partir de la confianza y la
   segunda opción: Jev no devuelve prosa. Las filas decididas por Jev llevan `model=jev-<versión>`,
   y **no** llevan `usage` ni `cost` (Jev no factura por tokens).

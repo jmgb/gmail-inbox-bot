@@ -538,6 +538,10 @@ class TestHeartbeat:
     def _run_once(self, monkeypatch, results_por_buzon):
         import gmail_inbox_bot.bot as bot_module
 
+        routing = {
+            "spam_sin_confirmar": {"action": "tag"},
+            "newsletters_sin_confirmar": {"action": "tag"},
+        }
         monkeypatch.setattr(bot_module, "load_env", lambda: {})
         monkeypatch.setattr(bot_module, "setup_telegram_logging", lambda **k: None)
         monkeypatch.setattr(bot_module, "_build_llm_clients", lambda env: None)
@@ -545,7 +549,9 @@ class TestHeartbeat:
         monkeypatch.setattr(
             bot_module,
             "load_mailbox_configs",
-            lambda: [{"name": n, "email": f"{n}@x.com"} for n in results_por_buzon],
+            lambda: [
+                {"name": n, "email": f"{n}@x.com", "routing": routing} for n in results_por_buzon
+            ],
         )
         monkeypatch.setattr(bot_module, "_build_gmail_client", lambda env, config: config)
         monkeypatch.setattr(
