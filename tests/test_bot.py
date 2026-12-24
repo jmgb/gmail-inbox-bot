@@ -10,7 +10,6 @@ import gmail_inbox_bot.bot as bot_module
 from gmail_inbox_bot.bot import (
     _build_gmail_client,
     _build_llm_clients,
-    _enrich_forwarded,
     _process_email,
     process_mailbox,
 )
@@ -51,7 +50,6 @@ def mailbox_config():
         "refresh_token_env": "GOOGLE_REFRESH_TOKEN_TEST",
         "classifier": {"prompt_file": "gmail_inbox_bot/prompts/clasificador_inbox.txt"},
         "routing": {"spam": {"action": "silent"}},
-        "templates": {},
         "max_emails_per_poll": 50,
         "poll_interval_seconds": 600,
     }
@@ -146,39 +144,6 @@ class TestBuildLlmClients:
         env["GROQ_API_KEY"] = ""
 
         assert _build_llm_clients(env) is None
-
-
-# ------------------------------------------------------------------
-# _enrich_forwarded
-# ------------------------------------------------------------------
-
-
-class TestEnrichForwarded:
-    def test_not_forwarded(self):
-        msg = _make_email()
-        config = {"forwarded_from": []}
-        _enrich_forwarded(msg, config)
-        assert "_original_sender" not in msg
-        assert "_forward_extraction_failed" not in msg
-
-    def test_forwarded_with_extraction(self):
-        body = "<p><b>De:</b> María López &lt;maria@org.com&gt;</p>"
-        msg = _make_email(
-            body={"content": body},
-            **{"from": {"emailAddress": {"name": "Forwarder", "address": "fwd@relay.com"}}},
-        )
-        config = {"forwarded_from": ["relay.com"]}
-        _enrich_forwarded(msg, config)
-        assert msg["_original_sender"]["address"] == "maria@org.com"
-
-    def test_forwarded_extraction_failed(self):
-        msg = _make_email(
-            body={"content": "<p>No sender info here</p>"},
-            **{"from": {"emailAddress": {"name": "Forwarder", "address": "fwd@relay.com"}}},
-        )
-        config = {"forwarded_from": ["relay.com"]}
-        _enrich_forwarded(msg, config)
-        assert msg.get("_forward_extraction_failed") is True
 
 
 # ------------------------------------------------------------------

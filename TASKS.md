@@ -94,18 +94,12 @@ El clasificador está fijado en `jev-1.14.0`. Con 257 correos recientes, la 1.16
 - [ ] Etiquetar una muestra de correos dudosos, elegir umbrales con la 1.16.0 y cambiar la versión en
   `jev_classifier.py`. **Cierre:** ningún correo legítimo en `spam` en la muestra, o decisión de seguir en 1.14.0.
 
-## El camino de respuesta con plantillas está sin usar en este repo (27 sep 2026)
+## Camino de respuesta con plantillas: retirado (24 dic 2026)
 
-Ningún buzón de `config/` define `templates`: el routing real solo usa `tag`, `move`,
-`tag_and_move` y `silent`. Eso deja sin ejercitar en producción `_get_template_body`, las
-plantillas `esp`/`pt` y las acciones `reply`/`reply_with_attachment`/`dynamic_reply`, que solo
-las cubren los tests con el `MOCK_CONFIG` heredado de `pacto-mundial-bot`. Además la rama `pt`
-decide por igualdad exacta sobre un campo `idioma` que el prompt de este repo **no** devuelve
-(en pacto ese mismo código se corrigió el 27 sep con `_normalize_lang_key`).
-
-Decidir: (a) mantenerlo como capacidad documentada y portar la normalización de pacto para que
-las dos copias no divergan, o (b) retirar el camino de plantillas de este repo y quedarse con
-las acciones que se usan. No tocado ahora porque es un refactor, no limpieza.
+Decisión del usuario: opción (b). Fuera `reply`, `reply_with_attachment`, `dynamic_reply`,
+`reply_and_move`, las plantillas `esp`/`pt` y la detección de reenviados (`forwarded_from`), que solo
+servía para elegir a quién responder. Siguen `forward` y los métodos de respuesta de `GmailClient`,
+que usan las tareas de correo por API.
 
 ## Mantenimiento periódico
 

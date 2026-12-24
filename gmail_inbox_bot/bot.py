@@ -17,10 +17,8 @@ from .llm_gateway_client import SynchronousLLMGateway
 from .logger import setup_logger
 from .mail_processing import (
     PRE_FILTER_ACTIONS,
-    _is_forwarded_email,
     apply_pre_filters,
     build_poll_query,
-    extract_original_sender,
     strip_html,
 )
 from .metrics import record_email
@@ -141,20 +139,6 @@ def _has_llm_client(client_or_clients) -> bool:
     return client_or_clients is not None
 
 
-def _enrich_forwarded(email_msg: dict, config: dict) -> None:
-    """Detect forwarded emails and enrich with original sender metadata."""
-    sender_address = email_msg.get("from", {}).get("emailAddress", {}).get("address", "")
-    if not _is_forwarded_email(sender_address, config):
-        return
-
-    body_html = email_msg.get("body", {}).get("content", "")
-    original = extract_original_sender(body_html)
-    if original:
-        email_msg["_original_sender"] = original
-    else:
-        email_msg["_forward_extraction_failed"] = True
-
-
 def _tag_error_ia(gmail: GmailClient, user_email: str, msg_id: str, *, dry_run: bool) -> None:
     """Deja el email sin leer en el inbox con ``ERROR IA``; en dry-run no toca el buzón."""
     if dry_run:
@@ -202,10 +186,7 @@ def _process_email(
         )
         return pre_result
 
-    # 3. Enrich forwarded emails
-    _enrich_forwarded(email_msg, config)
-
-    # 4. Classify
+    # 3. Classify
     model = config.get("classifier", {}).get("model", "") or DEFAULT_MODEL
     body_html = email_msg.get("body", {}).get("content", "")
     body_text = strip_html(body_html)
@@ -296,7 +277,7 @@ def _process_email(
 
     categoria = classification.get("categoria", "")
 
-    # 5. Notify important emails
+    # 4. Notify important emails
     if categoria in NOTIFY_CATEGORIES:
         notify_important_email(
             mailbox=config.get("email", ""),
@@ -306,15 +287,13 @@ def _process_email(
             razon=classification.get("razon_clasificacion", ""),
         )
 
-    # 6. Execute action
+    # 5. Execute action
     result = execute(
         gmail,
         config,
         email_msg,
         classification,
         dry_run=dry_run,
-        openai_client=openai_client,
-        body_text=body_text,
     )
     log.info(
         "[%s] %s | De: %s | Asunto: %s",
@@ -324,7 +303,7 @@ def _process_email(
         subject,
     )
 
-    # 7. Record metric
+    # 6. Record metric
     usage = classification.get("usage") or {}
     cost = classification.get("cost") or {}
     record_email(

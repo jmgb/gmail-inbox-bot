@@ -379,8 +379,8 @@ Cuando el flujo básico funcione:
 
 ### Prioridad media
 
-1. Decidir destino de `dynamic_reply`
-2. Revisar parser de reenviados con muestras reales de Gmail
+1. ~~Decidir destino de `dynamic_reply`~~ — retirado el 2026-12-24 con el resto de respuestas automáticas
+2. ~~Revisar parser de reenviados con muestras reales de Gmail~~ — retirado: solo servía para responder
 3. Añadir fixtures de mensajes Gmail reales anonimizados
 4. Mejorar `.env.example`
 5. Cuando el gateway permita esfuerzo por modelo de fallback, restaurar `max` en Luna al degradar

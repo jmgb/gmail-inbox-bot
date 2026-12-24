@@ -21,7 +21,7 @@ verdad** (no hay base de datos de correos): el bot lee y escribe sobre el mismo 
 - [Pre-filtros](#pre-filtros)
 - [Acciones disponibles](#acciones-disponibles)
 - [Clasificador (Jev + LLM de reserva)](#clasificador-jev--llm-de-reserva)
-- [Plantillas de respuesta y firma](#plantillas-de-respuesta-y-firma)
+- [Firma](#firma)
 - [Recordatorios de Google Calendar](#recordatorios-de-google-calendar)
 - [Idempotencia y prevención de bucles](#idempotencia-y-prevención-de-bucles)
 - [Notificaciones (Telegram) e Interactive Brokers](#notificaciones-telegram-e-interactive-brokers)
@@ -47,7 +47,7 @@ Cloudflare Email Routing ─► Gmail inbox
                        2. idempotencia (PROCESSED_TAGS, red de seguridad)
                        3. pre-filtros (por remitente/asunto)
                        4. clasifica con Jev (fallback: LLM Groq/OpenAI si Jev falla)
-                       5. ejecuta acción (tag/move/reply/forward/…)
+                       5. ejecuta acción (tag/move/forward/…)
                        6. registra métrica (Supabase)
 
         (cada día 09:16)      ▼
@@ -74,17 +74,14 @@ Por cada email no leído del inbox (`gmail_inbox_bot/bot.py::_process_email`):
    excluye en la query (`build_poll_query`), así que en condiciones normales no llegan aquí.
 2. **Pre-filtros** — reglas rápidas por remitente/asunto que cortocircuitan la clasificación
    (`mail_processing.py::apply_pre_filters`). Si alguna coincide, se ejecuta su acción y se termina.
-3. **Detección de reenvíos** — si el remitente coincide con `forwarded_from`, se intenta extraer el
-   remitente original del cuerpo para responder a la persona correcta (o forzar borrador con aviso si
-   no se puede extraer).
-4. **Clasificación** — la hace **Jev**; si Jev devuelve error, la cadena LLM. Devuelve
+3. **Clasificación** — la hace **Jev**; si Jev devuelve error, la cadena LLM. Devuelve
    `categoria` y `razon_clasificacion`. Si fallan las dos → tag
    `ERROR IA` (queda sin leer en el inbox).
-5. **Notificación** — si la categoría está en `NOTIFY_CATEGORIES`, avisa por Telegram (actualmente
+4. **Notificación** — si la categoría está en `NOTIFY_CATEGORIES`, avisa por Telegram (actualmente
    desactivado, ver más abajo).
-6. **Acción** — según `routing[categoria]` se ejecuta el handler correspondiente
+5. **Acción** — según `routing[categoria]` se ejecuta el handler correspondiente
    (`actions.py::execute`).
-7. **Métrica** — registro fire-and-forget en Supabase (categoría, acción, modelo, tokens, coste…).
+6. **Métrica** — registro fire-and-forget en Supabase (categoría, acción, modelo, tokens, coste…).
 
 Los fallos de un email se aíslan: se etiqueta `ERROR IA` y se continúa con el siguiente.
 
@@ -109,7 +106,7 @@ bot; el resto se mueve fuera del inbox a su carpeta (label).
 | `newsletters_sin_confirmar` | tag `REVISAR IA` | Sí | Sí | Newsletter con confianza de Jev < 0.70 |
 | `spam_sin_confirmar` | carpeta `Spam IA` | No | **Sí** | Spam con confianza de Jev < 0.95: no va a la papelera |
 | error clasificador | tag `ERROR IA` | Sí | Sí | Fallo técnico pre-clasificación |
-| error config/acción | tag `PENDIENTE GESTIONAR` | Sí | Sí | Sin template/routing/acción desconocida |
+| error config/acción | tag `PENDIENTE GESTIONAR` | Sí | Sí | Sin routing o acción desconocida |
 
 > **Nunca** se borra permanentemente nada: `delete` mueve a papelera (recuperable 30 días).
 
@@ -145,16 +142,14 @@ Definidas en `routing[categoria].action` (`actions.py`):
 | `move` | Marca leído + mueve a carpeta (quita `INBOX`) |
 | `silent` | Marca leído, sin más |
 | `delete` | Mueve a papelera |
-| `reply` | Responde con una plantilla fija (por categoría e idioma) |
-| `reply_with_attachment` | Responde con plantilla + adjuntos |
-| `dynamic_reply` | Genera la respuesta con el LLM (`response_prompt_file`) |
 | `forward` | Reenvía a un destinatario fijo (`destination`) |
 | `tag_and_move` | Etiqueta y mueve |
-| `reply_and_move` | Responde y mueve |
 
-Todos los salientes (`reply`, `dynamic_reply`, `reply_with_attachment`, `forward`) incluyen la **firma
-HTML** (ver abajo). Los borradores añaden un banner con el motivo de clasificación de la IA (solo en
-borrador, nunca en emails enviados).
+El bot **no responde emails**: las acciones de respuesta con plantilla o con LLM se retiraron el
+2026-12-24 porque ningún buzón las usaba. Un YAML que las pida para el arranque.
+
+`forward` incluye la **firma HTML** (ver abajo). En modo borrador añade un banner con el motivo de
+clasificación de la IA (nunca en emails enviados).
 
 ---
 
@@ -231,12 +226,10 @@ Jev, `routing` de cada `config/*.yml` y prompt LLM); los tests de paridad fallan
 
 ---
 
-## Plantillas de respuesta y firma
+## Firma
 
-- **Plantillas por categoría/idioma** en `templates` del YAML (`esp` / `pt`), con soporte de
-  **variantes por fecha** (`valid_from` / `valid_until` + `default`).
 - **Firma** (`templates/signature.html`): footer HTML de marketing de **aiship.co**, siempre en
-  inglés, añadido a todos los salientes. Personalizable por cuenta con `signature_file:` o
+  inglés, añadido a los reenvíos (`forward`). Personalizable por cuenta con `signature_file:` o
   desactivable con `signature_file: ""`.
   - **Excepción**: los recordatorios de Calendar **no** llevan este footer (ver abajo).
 
@@ -372,7 +365,6 @@ calendar_reminders:                                 # opt-in (ver sección)
 
 pre_filters: [ ... ]                                # ver sección
 routing: { categoria: { action: ..., ... } }        # ver secciones
-templates: { categoria: { esp: "...", pt: "..." } } # respuestas fijas
 ```
 
 ### Variables de entorno — `.env`
@@ -381,7 +373,7 @@ templates: { categoria: { esp: "...", pt: "..." } } # respuestas fijas
 |---|---|
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Cliente OAuth (compartido) |
 | `GOOGLE_REFRESH_TOKEN_<CUENTA>` | Refresh token por cuenta (referenciado en el YAML) |
-| `OPENAI_API_KEY` | LLM (clasificación, dynamic_reply, fallback) |
+| `OPENAI_API_KEY` | LLM (clasificación de reserva) |
 | `GROQ_API_KEY` | LLM por defecto (`gpt-oss-120b`) |
 | `JEV_API_KEY` | **Si está definida, Jev clasifica y decide** (TypeSafe.ai); vaciarla devuelve la decisión al LLM. Ver `CLAUDE.md` |
 | `TELEGRAM_TOKEN` / `TELEGRAM_CHAT_ID` | Notificaciones (opcional) |
@@ -588,7 +580,7 @@ gmail_inbox_bot/
   calendar_reminders.py# filtrado, render, estado/idempotencia, scheduler, CLI
   classifier.py        # clasificación y respuesta dinámica (contrato neutral)
   llm_gateway_client.py# borde sync sobre el gateway async
-  actions.py           # router de acciones (tag/move/reply/forward/…)
+  actions.py           # router de acciones (tag/move/forward/…)
   mail_processing.py   # pre-filtros, detección de reenvíos, strip_html
   notifications.py     # avisos de email importante (Telegram)
   ib_trades.py         # parser de trades de Interactive Brokers

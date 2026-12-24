@@ -105,6 +105,12 @@ class TestConfigFallaAlArrancar:
         for config in configs:
             validate_mailbox_config(config)
 
+    def test_las_acciones_de_respuesta_automatica_no_existen(self):
+        # Retiradas el 2026-12-24: un YAML que las use debe parar el arranque.
+        from gmail_inbox_bot.actions import ROUTING_ACTIONS
+
+        assert ROUTING_ACTIONS == {"forward", "silent", "delete", "move", "tag", "tag_and_move"}
+
     def test_accion_desconocida_en_pre_filter_o_routing_lanza(self):
         import pytest
 

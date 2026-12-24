@@ -19,7 +19,6 @@ from gmail_inbox_bot.classifier import (
     GPT_6_LUNA,
     GPT_OSS_120B,
     classify_email,
-    generate_response,
 )
 from gmail_inbox_bot.llm_gateway_client import SynchronousLLMGateway
 
@@ -426,46 +425,3 @@ class TestProviderRoutingAndFallback:
 
         assert client.openai.calls == [GPT_6_LUNA]
         assert result["model_used"] == GPT_6_LUNA
-
-
-class TestGenerateResponse:
-    def test_text_result_preserves_public_shape_and_metrics(self):
-        client = _SynchronousGatewayDouble(
-            groq=(_response("Respuesta generada", input_tokens=1000, output_tokens=250),),
-            openai=(),
-        )
-
-        result = generate_response(
-            client,
-            "system prompt",
-            "body",
-            "Juan",
-            model=DEFAULT_MODEL,
-        )
-
-        assert result == {
-            "text": "Respuesta generada",
-            "model_used": DEFAULT_MODEL,
-            "usage": {
-                "input_tokens": 1000,
-                "output_tokens": 250,
-                "total_tokens": 1250,
-            },
-            "cost": {
-                "input_cost_usd": 0.00015,
-                "output_cost_usd": 0.00015,
-                "total_cost_usd": 0.0003,
-                "provider": "Groq",
-            },
-        }
-        request = client.groq.requests[0]
-        assert request.system_prompt == "system prompt"
-        assert request.response_format is ResponseFormat.TEXT
-        assert request.messages[0].content == "Remitente: Juan\n\nEmail:\nbody"
-
-    def test_failure_returns_none(self):
-        client = _SynchronousGatewayDouble(groq=(RateLimitedError("Groq down"),))
-
-        result = generate_response(client, "system prompt", "body", "Juan")
-
-        assert result is None

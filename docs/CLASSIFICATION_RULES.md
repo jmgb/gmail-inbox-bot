@@ -22,7 +22,7 @@ del inbox.
 | `newsletters_sin_confirmar` | tag `REVISAR IA` | **Sí** | **Sí** | Newsletter con confianza de Jev < 0.70: puede ser correo personal |
 | `spam_sin_confirmar` | carpeta `Spam IA` | No | **Sí** | Spam con confianza de Jev < 0.95: fuera del inbox, pero no a la papelera |
 | error clasificador | tag `ERROR IA` | **Sí** | **Sí** | Fallo técnico pre-clasificación — revisar manualmente |
-| error config/acción | tag `PENDIENTE GESTIONAR` | **Sí** | **Sí** | Fallo post-clasificación (sin template, sin routing, acción desconocida) |
+| error config/acción | tag `PENDIENTE GESTIONAR` | **Sí** | **Sí** | Fallo post-clasificación (sin routing o acción desconocida) |
 
 **Facturas**: facturas y recibos de cobros ya hechos o domiciliados (Anthropic, Cloudflare, GCP,
 DIGI, la factura de un pedido…). Salen del inbox porque no piden nada. Las que sí piden acción (por
@@ -40,7 +40,7 @@ sirve como indicador de "pendiente de leer" dentro de la carpeta Newsletters.
 prompt, o error de la API), el email se etiqueta `ERROR IA` y se deja **sin leer en el inbox**.
 
 **Errores de configuración/acción** (`PENDIENTE GESTIONAR`): cuando la clasificación funciona pero
-falla la acción (sin template, sin routing, acción desconocida), se etiqueta `PENDIENTE GESTIONAR`
+falla la acción (sin routing o acción desconocida), se etiqueta `PENDIENTE GESTIONAR`
 y se deja **sin leer en el inbox**.
 
 Ambos tags están en `PROCESSED_TAGS`, así que el bot no los reprocesa. El usuario los ve y decide
@@ -77,9 +77,8 @@ fuera del inbox — doblemente protegido.
 
 ## Firma / footer de emails
 
-Todos los emails salientes (reply, dynamic_reply, reply_with_attachment, forward) incluyen un footer
-HTML de marketing desde `templates/signature.html`. El footer es un **caption promocional de aiship.co**
-que busca generar efecto llamada: el destinatario debe percibir que un asistente personal IA redactó
+Los reenvíos (`forward`), única acción que envía correo, incluyen un footer HTML de marketing desde
+`templates/signature.html`. El footer es un **caption promocional de aiship.co** que busca generar efecto llamada: el destinatario debe percibir que un asistente personal IA redactó
 el email con precisión. **No desalentar respuestas** — el footer es branding, no disclaimer.
 
 - Idioma del footer: **siempre en inglés**.

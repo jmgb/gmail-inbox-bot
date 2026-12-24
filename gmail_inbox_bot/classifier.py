@@ -1,4 +1,4 @@
-"""Email classification and reply generation through the neutral LLM gateway."""
+"""Email classification through the neutral LLM gateway."""
 
 import json
 from pathlib import Path
@@ -173,58 +173,6 @@ def classify_email(
     except Exception as exc:
         log.warning(
             "Classification failed (%s): %s",
-            type(exc).__name__,
-            str(exc)[:300],
-            exc_info=True,
-        )
-        return None
-
-
-def generate_response(
-    client: SynchronousLLMGateway,
-    system_prompt: str,
-    email_text: str,
-    sender_name: str,
-    model: str = DEFAULT_MODEL,
-) -> dict | None:
-    """Generate a free-text reply through the configured LLM cascade."""
-    user_content = f"Remitente: {sender_name}\n\nEmail:\n{email_text}"
-    try:
-        request = _request(
-            client,
-            model=model,
-            system_prompt=system_prompt,
-            user_content=user_content,
-            response_format=ResponseFormat.TEXT,
-            source="dynamic_reply",
-        )
-        response = client.generate(request)
-        _log_fallback_if_used(response, source="generate_response")
-        text = response.text.strip()
-        result = {"text": text, "model_used": response.execution.model_used}
-        metadata = build_cost_metadata(response)
-        if metadata:
-            result.update(metadata)
-        log.info(
-            "✍️ Respuesta dinámica generada (%d chars): %.200s%s",
-            len(text),
-            text,
-            "..." if len(text) > 200 else "",
-        )
-        return result
-    except AllAttemptsFailed as exc:
-        log.warning(
-            "Response generation failed (%s): %s | last_error=%s last_error_message=%s",
-            type(exc).__name__,
-            str(exc)[:300],
-            exc.last_error,
-            getattr(exc, "last_error_message", None),
-            exc_info=True,
-        )
-        return None
-    except Exception as exc:
-        log.warning(
-            "Response generation failed (%s): %s",
             type(exc).__name__,
             str(exc)[:300],
             exc_info=True,

@@ -32,16 +32,6 @@ MOCK_CONFIG = {
         "inscripcion_avanzadas": {"action": "tag", "tag": "PENDIENTE ADJUNTO"},
         "otros": {"action": "tag", "tag": "PENDIENTE GESTIONAR"},
     },
-    "templates": {
-        "coste_programa": {
-            "esp": "Hola,\n\nEl programa es 100% gratuito.\n\nUn saludo",
-            "pt": "Olá,\n\nO programa é 100% gratuito.\n\nAtenciosamente,",
-        },
-        "cambio_contrasena": {
-            "esp": "Hola,\n\nResetea tu contraseña aquí.\n\nUn saludo",
-            "pt": "Olá,\n\nRedefina a sua senha aqui.\n\nAtenciosamente,",
-        },
-    },
 }
 
 
