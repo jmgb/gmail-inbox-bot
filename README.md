@@ -106,6 +106,8 @@ bot; el resto se mueve fuera del inbox a su carpeta (label).
 | `automatico` | carpeta `Automatico` | No | No | Out-of-office, noreply |
 | `newsletters` | carpeta `Newsletters` | No | **Sí** | Se conserva sin leer para lectura eventual |
 | `spam` | papelera | No | — | Basura (recuperable 30 días) |
+| `newsletters_sin_confirmar` | tag `REVISAR IA` | Sí | Sí | Newsletter con confianza de Jev < 0.70 |
+| `spam_sin_confirmar` | carpeta `Spam IA` | No | **Sí** | Spam con confianza de Jev < 0.95: no va a la papelera |
 | error clasificador | tag `ERROR IA` | Sí | Sí | Fallo técnico pre-clasificación |
 | error config/acción | tag `PENDIENTE GESTIONAR` | Sí | Sí | Sin template/routing/acción desconocida |
 
@@ -194,10 +196,9 @@ factorías del paquete; el gateway no lee el entorno. El prompt vive en
   más flojo (50 % y 57 %) sin que importe. Una respuesta sin confianza numérica se trata como
   dudosa. Nada cae al LLM por confianza baja: la sombra mide desacuerdo, no quién acierta, así que
   degradar a un destino visible es correcto por construcción y el LLM no lo sería.
-  ⚠️ **Las dos categorías degradadas necesitan su entrada en el `routing` de cada buzón**
-  (`config/*.yml`). Sin ella el bot cae en `PENDIENTE GESTIONAR` (inbox, sin leer): más ruidoso que
-  el diseño, pero **nunca borra**. Destinos previstos: `spam_sin_confirmar` → carpeta `Spam IA` sin
-  leer; `newsletters_sin_confirmar` → tag `REVISAR IA`.
+  **Las dos categorías degradadas necesitan su entrada en el `routing` de cada buzón**
+  (`config/*.yml`; un test lo comprueba): `spam_sin_confirmar` → carpeta `Spam IA` sin leer;
+  `newsletters_sin_confirmar` → tag `REVISAR IA`. Sin ella el bot cae en `PENDIENTE GESTIONAR`.
 
   **Jev es autosuficiente**: los requisitos del LLM (cliente con `OPENAI_API_KEY`/`GROQ_API_KEY` y
   `classifier.prompt_file` en el YAML) solo se exigen cuando de verdad toca usarlo, y el prompt ni

@@ -1,6 +1,10 @@
 # TASKS — gmail-inbox-bot
 
-## Categoría `facturas`: revisar las primeras decisiones (creada el 30 sep 2026, revisar el 7 oct)
+## Categoría `facturas`: primeras decisiones revisadas (30 sep 2026, revisado el 24 dic)
+
+**Revisado el 24 dic 2026**: 62 correos desde el 2 oct, 13 por debajo de 0.8. Los 13 se revisaron por
+remitente y asunto, y los 2 dudosos se abrieron: ninguno pedía acción. Un aviso de venta (0.31) no era
+factura. El resto (`>=0.8`) solo se miró por remitente y asunto.
 
 Desde el 30 sep las facturas y recibos de cobros ya hechos salen del inbox a la etiqueta
 `Facturas`, **leídas** (decisión del usuario). Un error ahí no lo ve nadie: comprobar que no se ha
@@ -53,12 +57,9 @@ Jev" para que se vea que esa muestra ya no crece.
 1. ~~**Umbral de confianza por categoría**~~ — **implementado en código el 2026-10-03**
    (`CONFIDENCE_FLOORS` en `jev_classifier.py`): `spam >=0.95` → `spam_sin_confirmar`,
    `newsletters >=0.70` → `newsletters_sin_confirmar`, el resto sin umbral porque su destino ya es
-   el inbox. **Queda el cableado del `routing`**: hay que añadir esas dos categorías a
-   `config/jesus82c.yml` y `config/miguelgutierrezbarquin.yml` con el destino previsto
-   (`spam_sin_confirmar` → mover a carpeta `Spam IA` sin leer; `newsletters_sin_confirmar` → tag
-   `REVISAR IA`). Mientras no estén, el bot las manda a `PENDIENTE GESTIONAR` (inbox, sin leer):
-   no borra nada, pero mete en el inbox lo que debería ir a la carpeta. Al añadirlas, comprobar si
-   existe un test de paridad entre las claves de `clasificador_jev.yml` y las del `routing`.
+   el inbox. **Routing cableado el 2026-12-24** en los dos buzones (`spam_sin_confirmar` → carpeta
+   `Spam IA` sin leer; `newsletters_sin_confirmar` → tag `REVISAR IA`); hasta entonces 666 correos
+   cayeron en `PENDIENTE GESTIONAR`. **Falta desplegarlo** (push y promoción manual).
    Lo que motivó el diseño original. Hoy una clasificación de Jev con `0.40` decide igual que una con `0.99`, y los
    tramos bajos son justo donde menos acierta (54,5 % en `0.5-0.7`). Diseño previsto: por debajo del
    umbral, caer al LLM en vez de decidir; más exigente para `spam` (va a papelera) y para

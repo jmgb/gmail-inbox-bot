@@ -19,6 +19,8 @@ del inbox.
 | `automatico` | carpeta `Automatico` | No | No | Out-of-office, noreply, sin acción |
 | `spam` | papelera | No | — | Basura |
 | `newsletters` | carpeta `Newsletters` | No | **Sí** | No requiere acción inmediata pero se conserva sin leer para lectura eventual |
+| `newsletters_sin_confirmar` | tag `REVISAR IA` | **Sí** | **Sí** | Newsletter con confianza de Jev < 0.70: puede ser correo personal |
+| `spam_sin_confirmar` | carpeta `Spam IA` | No | **Sí** | Spam con confianza de Jev < 0.95: fuera del inbox, pero no a la papelera |
 | error clasificador | tag `ERROR IA` | **Sí** | **Sí** | Fallo técnico pre-clasificación — revisar manualmente |
 | error config/acción | tag `PENDIENTE GESTIONAR` | **Sí** | **Sí** | Fallo post-clasificación (sin template, sin routing, acción desconocida) |
 
@@ -141,8 +143,8 @@ solo entra si Jev devuelve error**. Del 21 al 27 de septiembre corrió en sombra
   `spam_sin_confirmar` / `newsletters_sin_confirmar`. El resto no lleva umbral porque su destino ya
   es el inbox. El criterio es el coste del error en ese destino, no la pericia de Jev. **Nada cae al
   LLM por confianza baja**: la sombra medía desacuerdo, no quién acierta.
-  ⚠️ Esas dos categorías **necesitan entrada en el `routing` de cada buzón**; sin ella caen en
-  `PENDIENTE GESTIONAR` (inbox, sin leer) — nunca borra, pero no es el destino diseñado.
+  Esas dos categorías **necesitan entrada en el `routing` de cada buzón** (un test lo comprueba); sin
+  ella caen en `PENDIENTE GESTIONAR` (inbox, sin leer).
 - **`razon_clasificacion`** la sintetiza `classification_from_jev()` a partir de la confianza y la
   segunda opción: Jev no devuelve prosa. Las filas decididas por Jev llevan `model=jev-<versión>`,
   y **no** llevan `usage` ni `cost` (Jev no factura por tokens).
@@ -151,8 +153,8 @@ solo entra si Jev devuelve error**. Del 21 al 27 de septiembre corrió en sombra
   100 % falso, y las cuenta aparte en "Decididos por Jev".
 
 Los criterios de Jev viven en `gmail_inbox_bot/prompts/clasificador_jev.yml` (una entrada por
-categoría con `what` / `not_for` / `examples`, mismas claves que `routing`; un test comprueba la
-paridad). Ambos clasificadores usan el mismo formato
+categoría con `what` / `not_for` / `examples`, mismas claves que `routing` salvo las
+`*_sin_confirmar`, que las pone el umbral; un test comprueba la paridad). Ambos clasificadores usan el mismo formato
 (`email_format.format_email_for_classifier`), pero Jev limita el cuerpo a 6000 caracteres. **Cada
 regla nueva se escribe ahora en el YAML de Jev**, que es quien decide; el prompt LLM solo gobierna
 el fallback. Si el YAML falta o es inválido el bot falla al arrancar (error de despliegue, a

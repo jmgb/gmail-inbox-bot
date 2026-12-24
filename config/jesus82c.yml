@@ -95,6 +95,12 @@ routing:
     folder: Newsletters
     is_read: false
 
+  # Newsletter con confianza de Jev < 0.70 (CONFIDENCE_FLOORS): puede ser correo personal.
+  newsletters_sin_confirmar:
+    action: tag
+    tag: REVISAR IA
+    is_read: false
+
   notificaciones:
     action: move
     folder: Notificaciones
@@ -105,6 +111,12 @@ routing:
 
   spam:
     action: delete       # mover a papelera
+
+  # Spam con confianza de Jev < 0.95 (CONFIDENCE_FLOORS): fuera del inbox, pero nunca a la papelera.
+  spam_sin_confirmar:
+    action: move
+    folder: Spam IA
+    is_read: false
 
   otros:
     action: tag

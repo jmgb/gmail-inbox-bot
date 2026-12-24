@@ -4,9 +4,8 @@ Jev recibe el email y devuelve una categoría con probabilidades y confianza. **
 routing**: la cadena LLM (``gpt-oss-120b`` → ``gpt-6-luna``) queda como fallback y solo
 entra si Jev devuelve error. Antes de esta fecha corría en sombra, sin decidir nada.
 
-La confianza se registra pero **no** se usa como umbral todavía: una clasificación de Jev
-con 0.40 decide igual que una de 0.99. El umbral por categoría es el siguiente paso
-pendiente (ver ``TASKS.md``).
+La confianza filtra ``spam`` y ``newsletters`` (``CONFIDENCE_FLOORS``): por debajo de su
+umbral, la categoría efectiva pasa a ``*_sin_confirmar``, con destino propio en el ``routing``.
 
 Nunca propaga excepciones: cualquier fallo se convierte en ``jev_error``, y eso es
 exactamente lo que dispara el fallback al LLM en ``bot._process_email``.
